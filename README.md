@@ -1,54 +1,170 @@
-
 # PROJETO GERENCIAMENTO SISTEMA BIBLIOTECA
 
-## Integrantes
-* **Renan Henrique dos Santos Bosca:** 
-  * PARTE 1: Desenvolvimento front-end (views), escrita do README e revisão de códigos. 
+## Integrantes e atividades
+* **Renan Henrique dos Santos Bosca:**
+  * PARTE 1: Desenvolvimento front-end (views), escrita do README e revisão de códigos.
   * PARTE 2: Reestruturação para Orientação a Objetos (OO), integração com PDO e criação da base de dados relacional (MySQL).
-* **Henrique Menezes Tressoldi:** 
+  * PARTE 3: (Renan: acrescentar aqui as atividades que realizou neste trabalho)
+* **Henrique Menezes Tressoldi:**
   * PARTE 1: Desenvolvimento back-end (Lógica, Controladores e Regras de Negócio).
   * PARTE 2: Integração do composer ao projeto e implementação do sistema de Rotas.
+  * PARTE 3: API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas), coleção de testes do Postman, preparação do deploy e documentação.
 
 ## Sobre o Projeto
-Sistema web desenvolvido em PHP seguindo o padrão arquitetural MVC (Model-View-Controller). O sistema permite o controlo de livros, leitores, utilizadores e empréstimos de uma biblioteca. Na sua segunda fase, o projeto foi totalmente refatorado para o paradigma de Orientação a Objetos e passou a utilizar a interface PDO (PHP Data Objects) para armazenamento e persistência de dados seguros numa base de dados MySQL.
+Sistema para o controle de livros, leitores, usuários e empréstimos de uma biblioteca, dividido em duas aplicações:
+
+* **Sistema web (partes 1 e 2), na raiz do repositório:** desenvolvido em PHP no padrão MVC (Model-View-Controller). Na segunda fase, foi refatorado para Orientação a Objetos e passou a utilizar PDO com banco de dados MySQL.
+* **API (parte 3), na pasta `api/`:** Web Service em Laravel para que empresas terceiras se conectem ao sistema. Todas as respostas são em JSON e a autenticação é feita com Laravel Sanctum.
+
+Cada aplicação tem o seu próprio banco de dados e é executada separadamente.
 
 ## Funcionalidades
-* **Autenticação:** Registo de utilizadores, login e proteção de rotas por sessão.
-* **Painel:** Resumo dinâmico em tempo real com o total de livros, leitores, empréstimos ativos e alerta de atrasos (via consultas cruzadas/JOINs).
-* **Livros:** Gestão completa do acervo (CRUD) com verificação automática de disponibilidade.
-* **Leitores:** Gestão de leitores com validação de limites de empréstimo.
-* **Empréstimos:** Registo de requisições, cálculo automático de prazos, tratamento de atrasos e controlo de devoluções.
+* **Autenticação:** registro de usuários e login. No sistema web as páginas são protegidas por sessão; na API, por token.
+* **Painel (web):** resumo com o total de livros, leitores, empréstimos ativos e alerta de atrasos.
+* **Livros:** gestão completa do acervo (CRUD).
+* **Leitores:** gestão de leitores.
+* **Empréstimos:** registro de empréstimos, prazos, atrasos e devoluções.
 
-## Requisitos
+### Regras de negócio
+* Um livro emprestado não pode ser emprestado de novo.
+* Cada leitor pode ter no máximo 3 empréstimos ativos e, se tiver atrasos, não pode pegar outro livro.
+* O prazo máximo de um empréstimo é de 30 dias.
+* Livros e leitores com empréstimos não podem ser excluídos.
+
+## Estrutura de pastas
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| `controller/`, `models/`, `views/`, `includes/`, `css/` | Sistema web |
+| `index.php` | Rotas do sistema web |
+| `bibliotecaphp.sql` | Banco de dados do sistema web |
+| `api/app/` | Models e controllers da API |
+| `api/routes/api.php` | Rotas da API |
+| `api/database/` | Migrations e dados de teste da API |
+| `api/postman/` | Coleção de testes do Postman |
+
+## Sistema web
+
+### Requisitos
 * PHP 8.0 ou superior.
 * Servidor Web (Apache através do XAMPP).
-* Servidor de Base de Dados (MySQL  através do XAMPP).
-* Composer (Gestor de dependências do PHP).
+* Servidor de banco de dados (MySQL através do XAMPP).
+* Composer (gerenciador de dependências do PHP).
 
-## Como Executar
+### Como executar
 1. Clone este repositório na pasta raiz do seu servidor web (ex: pasta `htdocs` no XAMPP).
 2. Ligue os serviços **Apache** e **MySQL** no painel de controle do XAMPP.
-3. Procure no navegador o gerenciador de base de dados (ex: `http://localhost/phpmyadmin`) e crie uma nova base de dados chamada `bibliotecaphp`.
-4. Importe a base de dados `bibliotecaphp.sql` fornecido no projeto para criar a estrutura de tabelas e inserir os dados iniciais de teste.
-5. Abra o terminal na pasta raiz do projeto e instale as dependências executando o comando:
+3. Abra o gerenciador de banco de dados (ex: `http://localhost/phpmyadmin`) e crie um banco chamado `bibliotecaphp`.
+4. Importe o arquivo `bibliotecaphp.sql` para criar as tabelas e inserir os dados de teste.
+5. Na pasta raiz do projeto, instale as dependências:
    ```bash
    composer install
-6. Aceda ao projeto através do navegador web (ex: `http://localhost/login` - ajuste a porta ou o caminho consoante o seu ambiente local).
+   ```
+6. Acesse pelo navegador (ex: `http://localhost/login`, ajustando a porta ou o caminho conforme o seu ambiente).
 
-## BUGS
-* **VIEWS.PHP** Pode acontecer um bug com variaveis ao acessar a pastas views pelo vscode pode acontecer de mostrar que as variaveis não estao sendo iniciadas, porem é apenas um bug funcionam da mesma maneirda
+## API
 
+### Requisitos
+* PHP 8.3 ou superior (com SQLite habilitado) e Composer, ou apenas o Docker.
 
----
+O banco de dados é o SQLite, então não é preciso instalar servidor de banco. O PHP 8.2, presente em algumas versões do XAMPP, não é suficiente para esta versão do Laravel.
 
-# Trabalho 3 - API (Web Service) em Laravel
+### Como executar
+Dentro da pasta `api`:
 
-A API fica na pasta [`api/`](api/). A instalação, as rotas, os dados de teste e a coleção do Postman estão descritos em [`api/README.md`](api/README.md).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-## Atividades de cada integrante
-* **Renan Henrique dos Santos Bosca:** (Renan: acrescentar aqui as atividades que realizou neste trabalho)
-* **Henrique Menezes Tressoldi:** API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas), coleção de testes do Postman, preparação do deploy e documentação.
+Se o `migrate` perguntar se deve criar o arquivo do banco, responda `yes`. A API fica em `http://localhost:8000/api`.
 
-## Particularidades
-* A API usa o seu próprio banco (SQLite), criado pelas migrations. Ela não depende do banco MySQL dos trabalhos anteriores.
-* As mensagens de validação de cada campo estão em inglês, o padrão do Laravel.
+Com Docker, sem instalar o PHP (também dentro da pasta `api`):
+
+```bash
+docker run --rm -it -p 8000:8000 -v "${PWD}:/app" -w /app composer sh -c "composer install && cp .env.example .env && php artisan key:generate && php artisan migrate:fresh --seed --force && php artisan serve --host=0.0.0.0"
+```
+
+Para voltar o banco aos dados de teste: `php artisan migrate:fresh --seed`.
+
+### Autenticação
+Faça o login e envie o token recebido no cabeçalho das outras requisições:
+
+```
+Authorization: Bearer SEU_TOKEN
+Accept: application/json
+```
+
+Usuário de teste: `teste@biblioteca.com` / `senha123`
+
+### Padrão de resposta
+```json
+{
+    "status": "sucesso",
+    "message": "Livro cadastrado com sucesso.",
+    "data": {}
+}
+```
+
+Em erros o `status` é `erro`. Códigos usados: 200, 201, 401 (não autenticado), 404 (não encontrado), 409 (regra de negócio) e 422 (dados inválidos, com os campos em `data`).
+
+### Rotas
+Apenas `register` e `login` não exigem token. Datas no formato `AAAA-MM-DD`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | /api/register | Cadastra usuário (`name`, `email`, `password`, `password_confirmation`) |
+| POST | /api/login | Login (`email`, `password`) |
+| POST | /api/logout | Revoga o token atual |
+| GET | /api/livros | Lista os livros |
+| POST | /api/livros | Cadastra livro (`titulo`, `autor`, `ano`) |
+| GET | /api/livros/{id} | Consulta um livro |
+| PUT | /api/livros/{id} | Atualiza um livro |
+| DELETE | /api/livros/{id} | Exclui um livro |
+| GET | /api/leitores | Lista os leitores |
+| POST | /api/leitores | Cadastra leitor (`nome`, `email`, `telefone`) |
+| GET | /api/leitores/{id} | Consulta um leitor |
+| PUT | /api/leitores/{id} | Atualiza um leitor |
+| DELETE | /api/leitores/{id} | Exclui um leitor |
+| GET | /api/emprestimos | Lista os empréstimos |
+| POST | /api/emprestimos | Registra empréstimo (`livro_id`, `leitor_id`, `data_prevista`) |
+| GET | /api/emprestimos/{id} | Consulta um empréstimo |
+| PUT | /api/emprestimos/{id} | Registra devolução (`data_devolucao`) ou muda a `data_prevista` |
+| DELETE | /api/emprestimos/{id} | Exclui um empréstimo já devolvido |
+
+### Testes (Postman)
+1. Com a API rodando, abra o [Postman](https://www.postman.com) e clique em **Import**.
+2. Selecione o arquivo `api/postman/biblioteca.postman_collection.json`.
+3. Execute as requisições na ordem das pastas, ou use **Run collection** na coleção.
+
+O token e os IDs criados são salvos automaticamente em variáveis da coleção, por isso o **Login** deve ser executado antes das outras requisições. A coleção traz os dados de teste e também os casos de erro. Se a API estiver em outro endereço, altere a variável `base_url`.
+
+### Deploy na Vercel (opcional)
+O deploy usa o arquivo `api/Dockerfile.vercel` (container runtime da Vercel) e um banco Postgres, por exemplo o [Neon](https://neon.tech).
+
+1. Na Vercel, importe o repositório e defina **Root Directory** como `api`.
+2. Crie um banco Postgres (aba **Storage**, Neon) e copie a connection string.
+3. Cadastre as variáveis de ambiente do projeto:
+
+| Variável | Valor |
+|---|---|
+| `APP_KEY` | gerada com `php artisan key:generate --show` |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `DB_CONNECTION` | `pgsql` |
+| `DB_URL` | connection string do Postgres |
+| `LOG_CHANNEL` | `stderr` |
+| `SESSION_DRIVER` | `array` |
+
+4. Crie as tabelas uma vez, a partir da sua máquina, apontando para o banco online:
+   ```bash
+   DB_CONNECTION=pgsql DB_URL="connection-string" php artisan migrate --force
+   ```
+5. Faça o deploy. Não rode o `--seed` no banco online, pois o usuário de teste tem senha pública; use a rota `register`.
+
+## Bugs e particularidades
+* **Views (web):** ao abrir a pasta `views` no VS Code, pode aparecer o aviso de variáveis não inicializadas, mas o sistema funciona normalmente.
+* **Banco da API:** a API usa o seu próprio banco (SQLite), criado pelas migrations, e não compartilha dados com o MySQL do sistema web.
+* **Validação na API:** as mensagens de validação de cada campo estão em inglês, o padrão do Laravel.
