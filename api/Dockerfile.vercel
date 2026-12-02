@@ -1,0 +1,11 @@
+# Imagem usada no deploy da Vercel
+FROM dunglas/frankenphp:php8.4-alpine
+
+RUN install-php-extensions pdo_pgsql opcache
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+CMD ["sh", "-c", "SERVER_NAME=:${PORT:-80} exec frankenphp run --config /etc/frankenphp/Caddyfile"]

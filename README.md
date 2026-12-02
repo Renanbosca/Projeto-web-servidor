@@ -37,3 +37,18 @@ Sistema web desenvolvido em PHP seguindo o padrão arquitetural MVC (Model-View-
 
 ## BUGS
 * **VIEWS.PHP** Pode acontecer um bug com variaveis ao acessar a pastas views pelo vscode pode acontecer de mostrar que as variaveis não estao sendo iniciadas, porem é apenas um bug funcionam da mesma maneirda
+
+
+---
+
+# Trabalho 3 - API (Web Service) em Laravel
+
+A API fica na pasta [`api/`](api/). A instalação, as rotas, os dados de teste e a coleção do Postman estão descritos em [`api/README.md`](api/README.md).
+
+## Atividades de cada integrante
+* **Renan Henrique dos Santos Bosca:** (Renan: acrescentar aqui as atividades que realizou neste trabalho)
+* **Henrique Menezes Tressoldi:** API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas), coleção de testes do Postman, preparação do deploy e documentação.
+
+## Particularidades
+* A API usa o seu próprio banco (SQLite), criado pelas migrations. Ela não depende do banco MySQL dos trabalhos anteriores.
+* As mensagens de validação de cada campo estão em inglês, o padrão do Laravel.
