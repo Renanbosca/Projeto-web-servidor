@@ -4,11 +4,11 @@
 * **Renan Henrique dos Santos Bosca:**
   * PARTE 1: Desenvolvimento front-end (views), escrita do README e revisão de códigos.
   * PARTE 2: Reestruturação para Orientação a Objetos (OO), integração com PDO e criação da base de dados relacional (MySQL).
-  * PARTE 3: (Renan: acrescentar aqui as atividades que realizou neste trabalho)
+  * PARTE 3: coleção de testes do Postman, preparação do deploy (estava em pc diferente por isso nao fez commit, enviou por Whatsapp sua parte).
 * **Henrique Menezes Tressoldi:**
   * PARTE 1: Desenvolvimento back-end (Lógica, Controladores e Regras de Negócio).
   * PARTE 2: Integração do composer ao projeto e implementação do sistema de Rotas.
-  * PARTE 3: API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas), coleção de testes do Postman, preparação do deploy e documentação.
+  * PARTE 3: API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas)  e documentação.
 
 ## Sobre o Projeto
 Sistema para o controle de livros, leitores, usuários e empréstimos de uma biblioteca, dividido em duas aplicações:
