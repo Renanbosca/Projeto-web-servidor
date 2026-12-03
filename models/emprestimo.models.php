@@ -87,7 +87,7 @@ class Emprestimo implements CrudPadrao {
         $bd = BD::conectar();
         $where = "1=1";
         if ($filtro === 'ativos') $where = "e.data_devolucao IS NULL";
-        elseif ($filtro === 'atrasados') $where = "e.data_devolucao IS NULL AND e.data_prevista < CURDATE()";
+        elseif ($filtro === 'atrasados') $where = "e.data_devolucao IS NULL AND e.data_prevista < CURRENT_DATE";
         elseif ($filtro === 'devolvidos') $where = "e.data_devolucao IS NOT NULL";
 
         $query = "SELECT e.*, l.titulo as livro_titulo, le.nome as leitor_nome, le.telefone as leitor_telefone 
@@ -108,7 +108,7 @@ class Emprestimo implements CrudPadrao {
         $q1->execute([$livroId]);
         if ($q1->fetch()) throw new Exception('O livro já está emprestado.');
         
-        $q2 = $bd->prepare("SELECT id FROM emprestimos WHERE leitor_id = ? AND data_devolucao IS NULL AND data_prevista < CURDATE()");
+        $q2 = $bd->prepare("SELECT id FROM emprestimos WHERE leitor_id = ? AND data_devolucao IS NULL AND data_prevista < CURRENT_DATE");
         $q2->execute([$leitorId]);
         if ($q2->fetch()) throw new Exception('O leitor tem empréstimos em atraso e não pode requisitar novos livros.');
         

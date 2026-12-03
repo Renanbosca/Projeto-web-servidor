@@ -1,0 +1,19 @@
+{
+	frankenphp
+	auto_https off
+	admin off
+}
+
+:{$PORT:80} {
+	root * /app
+	redir / /login
+
+	# apenas o CSS é servido como arquivo; o resto passa pelas rotas do index.php
+	handle /css/* {
+		file_server
+	}
+	handle {
+		rewrite * /index.php
+		php
+	}
+}

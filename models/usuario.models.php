@@ -14,7 +14,10 @@ class Usuario {
 
     public static function buscarUsuarioPorEmail(string $email) {
         $bd = BD::conectar();
-        $sql = $bd->prepare("SELECT * FROM usuario WHERE email = :email");
+        $consulta = BD::usaBancoDaApi()
+            ? "SELECT id, name AS nome, email, password AS senha FROM users WHERE email = :email"
+            : "SELECT * FROM usuario WHERE email = :email";
+        $sql = $bd->prepare($consulta);
         $sql->bindParam(':email', $email);
         $sql->execute();
         
@@ -30,7 +33,13 @@ class Usuario {
             throw new Exception('Já existe uma conta com este e-mail.');
         }
         $bd = BD::conectar();
-        $sql = $bd->prepare("INSERT INTO usuario (nome, email, senha) VALUES (:nome, :email, :senha)");
+        $comando = "INSERT INTO usuario (nome, email, senha) VALUES (:nome, :email, :senha)";
+        if (BD::usaBancoDaApi()) {
+            // tabela de usuários da API: a senha é salva com hash
+            $comando = "INSERT INTO users (name, email, password, created_at, updated_at) VALUES (:nome, :email, :senha, NOW(), NOW())";
+            $senha = password_hash($senha, PASSWORD_BCRYPT, ['cost' => 12]);
+        }
+        $sql = $bd->prepare($comando);
         $sql->bindParam(':nome', $nome);
         $sql->bindParam(':email', $email);
         $sql->bindParam(':senha', $senha);
@@ -40,7 +49,15 @@ class Usuario {
     public static function autenticarUsuario(string $email, string $senha) {
         $usuario = self::buscarUsuarioPorEmail($email);
         
-        if ($usuario !== null && $senha === $usuario->getSenha()) {
+        if ($usuario === null) {
+            return null;
+        }
+
+        $senhaCorreta = BD::usaBancoDaApi()
+            ? password_verify($senha, $usuario->getSenha())
+            : $senha === $usuario->getSenha();
+
+        if ($senhaCorreta) {
             return $usuario;
         }
         return null;

@@ -1,6 +1,9 @@
 .env
+.env.local
+.env*.local
 vendor
 node_modules
+.vercel
 tests
 bootstrap/cache/*.php
 database/*.sqlite

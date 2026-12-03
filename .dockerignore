@@ -1,0 +1,6 @@
+.git
+.vercel
+.env*
+vendor
+api
+*.sql

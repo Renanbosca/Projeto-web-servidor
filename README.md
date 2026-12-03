@@ -10,13 +10,21 @@
   * PARTE 2: Integração do composer ao projeto e implementação do sistema de Rotas.
   * PARTE 3: API em Laravel (migrations, models, controllers, validações, autenticação com Sanctum e rotas)  e documentação.
 
+## Aplicação publicada
+| Aplicação | Endereço |
+|---|---|
+| Sistema web (telas) | https://biblioteca-web-mocha.vercel.app |
+| API | https://biblioteca-api-one.vercel.app/api |
+
+Publicados na Vercel, os dois usam o mesmo banco PostgreSQL (Neon): o que é cadastrado no site aparece na API, e uma conta criada no site também faz login na API. O endereço da API sem uma rota não tem página.
+
 ## Sobre o Projeto
 Sistema para o controle de livros, leitores, usuários e empréstimos de uma biblioteca, dividido em duas aplicações:
 
 * **Sistema web (partes 1 e 2), na raiz do repositório:** desenvolvido em PHP no padrão MVC (Model-View-Controller). Na segunda fase, foi refatorado para Orientação a Objetos e passou a utilizar PDO com banco de dados MySQL.
 * **API (parte 3), na pasta `api/`:** Web Service em Laravel para que empresas terceiras se conectem ao sistema. Todas as respostas são em JSON e a autenticação é feita com Laravel Sanctum.
 
-Cada aplicação tem o seu próprio banco de dados e é executada separadamente.
+Rodando localmente, cada aplicação tem o seu próprio banco de dados (MySQL no sistema web e SQLite na API). Na versão publicada, as duas compartilham o mesmo banco.
 
 ## Funcionalidades
 * **Autenticação:** registro de usuários e login. No sistema web as páginas são protegidas por sessão; na API, por token.
@@ -164,7 +172,12 @@ O deploy usa o arquivo `api/Dockerfile.vercel` (container runtime da Vercel) e u
    ```
 5. Faça o deploy. Não rode o `--seed` no banco online, pois o usuário de teste tem senha pública; use a rota `register`.
 
+### Deploy do sistema web
+O sistema web é um segundo projeto na Vercel, na raiz do repositório, usando `Dockerfile.vercel` e `Caddyfile.vercel`. Basta conectar a ele o mesmo banco Postgres da API (variável `DATABASE_URL`), depois de rodar as migrations da API.
+
 ## Bugs e particularidades
 * **Views (web):** ao abrir a pasta `views` no VS Code, pode aparecer o aviso de variáveis não inicializadas, mas o sistema funciona normalmente.
-* **Banco da API:** a API usa o seu próprio banco (SQLite), criado pelas migrations, e não compartilha dados com o MySQL do sistema web.
+* **Banco de dados:** localmente, a API (SQLite) não compartilha dados com o MySQL do sistema web. Isso só acontece na versão publicada.
+* **Sessão no site publicado:** depois de um tempo sem uso, pode ser necessário fazer login novamente, e o primeiro acesso é mais lento.
+* **Usuário de teste:** `teste@biblioteca.com` existe apenas na execução local. Online, crie uma conta.
 * **Validação na API:** as mensagens de validação de cada campo estão em inglês, o padrão do Laravel.

@@ -1,0 +1,12 @@
+# Imagem do sistema web usada no deploy da Vercel
+FROM dunglas/frankenphp:php8.4-alpine
+
+RUN install-php-extensions pdo_pgsql \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+CMD ["frankenphp", "run", "--config", "/app/Caddyfile.vercel", "--adapter", "caddyfile"]
